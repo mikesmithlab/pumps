@@ -41,34 +41,40 @@ def motor_move(motor_index, speed, direction_char):
         board.motorOff(motor_index)
         return
 
-    # Motor 4 is not available on the 3-motor board, so we check for 1, 2, or 3.
-    if motor_index in [1, 2, 3]:
+    # The Kitronik Robotics Board supports motors 1 through 4.
+    if motor_index in [1, 2, 3, 4]:
         # motorOn(motor, direction, speed)
         board.motorOn(motor_index, direction, speed)
     else:
-        print(f"Error: Motor M{motor_index} is not defined (use M1, M2, or M3).")
+        print(f"Error: Motor M{motor_index} is not defined (use M1, M2, M3, or M4).")
 
 def stop_all():
     """Immediately stops all three motors."""
     board.motorOff(1)
     board.motorOff(2)
     board.motorOff(3)
+    board.motorOff(4) # Added Motor 4 stop
     print("Move: All Motors Stopped")
 
 def run_test():
-    """Ramps motor 1 up and down using the reliable Kitronik function."""
-    print("--- Running Motor 1 Test (Ramp 0-100-0) ---")
+    """Ramps all four motors up and down in a sequence."""
+    print("--- Running 4-Motor Test (Ramp 0-100-0) ---")
     
     # Ramp up
     for speed in range(0, 101, 10):
+        # M1 and M3 forward, M2 and M4 reverse to test all directions/motors
         motor_move(1, speed, '+')
         motor_move(2, speed, '-')
+        motor_move(3, speed, '+')
+        motor_move(4, speed, '-')
         utime.sleep_ms(100)
     
     # Ramp down
     for speed in range(100, -1, -10):
         motor_move(1, speed, '+')
         motor_move(2, speed, '-')
+        motor_move(3, speed, '+')
+        motor_move(4, speed, '-')
         utime.sleep_ms(100)
         
     stop_all()
